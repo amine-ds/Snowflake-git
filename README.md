@@ -83,15 +83,21 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
 
 ## 4. Dépendances entre scripts d'une même PR
 
-Si un script dépend d'un autre modifié dans la **même PR** (cas plus rare,
-en général entre scripts de la même zone), le déclarer dans son propre
-en-tête :
+L'ordre de déploiement entre les fichiers d'une PR est **détecté
+automatiquement** : si le nom de l'objet créé par un script (le nom donné à
+la variable utilisée dans le `CREATE ... IDENTIFIER(:var)`) apparaît dans
+un autre script de la même PR, ce premier script est déployé avant. Rien à
+faire dans le cas général — y compris pour un objet déjà déployé par une PR
+précédente, qui n'a besoin d'aucune déclaration.
+
+Dans les cas que cette détection ne peut pas voir (SQL dynamique, nom
+construit morceau par morceau), ajouter dans l'en-tête du script concerné :
 ```sql
---DEPLOY_AFTER: sql/slv/autre_script.sql
+-- depends-on: NOM_OBJET
 ```
-(plusieurs chemins possibles, séparés par des virgules). Le déploiement
-respecte alors cet ordre avant celui des zones. Une dépendance vers un
-script déjà déployé par une PR précédente n'a pas besoin d'être déclarée.
+(plusieurs noms possibles, séparés par des virgules). L'ordre calculé et la
+raison de chaque dépendance détectée sont affichés dans le résumé de la PR
+dès le job `lint` — donc visibles avant toute validation manuelle.
 
 Pour le détail du fonctionnement du lint et du déploiement eux-mêmes (tri,
 réécriture de `vEnv`/warehouse...), voir le README de
