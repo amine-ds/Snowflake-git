@@ -1,7 +1,7 @@
 /*
     Objet        : Table TEST_PIPELINE
     Auteur       : CI/CD test
-    Date         : 2026-11-25
+    Date         : 2026-11-30
     Description  : Table de test pour valider le pipeline DEV -> QUAL -> PRD.
 */
 DECLARE
