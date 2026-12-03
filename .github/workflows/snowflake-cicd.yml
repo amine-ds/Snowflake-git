@@ -22,7 +22,10 @@ on:
     branches: [QUAL, PRD]
     types: [opened, synchronize, reopened]
     paths:
-      - "sql/**/*.sql"
+      # Zones à la racine (BROZ/, SILV/, Gold/...), pas sous sql/ — voir
+      # pipeline-zones.json. '**/*.sql' matche n'importe quelle profondeur,
+      # donc reste valable quelle que soit la convention de dossiers.
+      - "**/*.sql"
 
 permissions:
   contents: write
