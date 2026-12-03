@@ -8,11 +8,11 @@
 DECLARE
     --Déclaration de l'environnement, seule variable à modifier pour la livraison
     vEnv varchar := 'DEV';
-    --Une seule base par environnement ; les zones sont des schémas à l'intérieur
-    vSchema varchar := 'SLV';
+    --Une seule base par environnement ; la zone est un schéma à l'intérieur
+    vSchema varchar := 'SILV';
     vTable varchar := 'TEST_PIPELINE_DYN';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
-    vSource varchar := :vEnv || '.BRZ.TEST_PIPELINE';
+    vSource varchar := :vEnv || '.BROZ.TEST_PIPELINE';
 BEGIN
     USE DATABASE IDENTIFIER(:vEnv);
 

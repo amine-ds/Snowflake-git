@@ -49,12 +49,22 @@ vous montrera donc l'état réellement déployé.
 ## 2. Arborescence attendue
 
 ```
-sql/
-  brz/   scripts touchant la zone bronze
-  slv/   scripts touchant la zone silver
-  gld/   scripts touchant la zone gold
+BROZ/                        zone bronze
+  Tables/, Stage/, Tasks/, Streams/, File_Format/, Storage_Integrations/...
+BROZ_RESTRICTED/              zone bronze restreinte (même rang que BROZ)
+SILV/                        zone silver
+  Tables/, Dynamic_Tables/, Views/, Function/, Procedures/, Stage/, Tasks/, Streams/...
+Gold/                        zone gold
+  Tables/, Dynamic_Tables/, Stage/, Tasks/, Streams/, Storage_Integrations/...
+pipeline-zones.json           déclare les zones ci-dessus et leur ordre de déploiement
 .github/workflows/snowflake-cicd.yml   workflow appelant (invoque snowflake-admin)
 ```
+
+Chaque zone (`BROZ`, `SILV`, `Gold`) est à la racine du dépôt — pas sous un
+dossier `sql/` — avec un sous-dossier par type d'objet (ignoré par le calcul
+de zone/ordre). `pipeline-zones.json` déclare ces noms de zone et leur
+rang de déploiement ; sans lui, `snowflake-admin` utiliserait sa convention
+par défaut (`sql/brz|slv|gld/`), qui ne correspond pas à notre organisation.
 
 Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
 (`DECLARE ... BEGIN ... END;`), déployé d'un bloc.
@@ -67,9 +77,9 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
   déploiement selon la branche cible — inutile de la modifier à la main
   avant une PR.
 - **Une seule base par environnement** (`DEV`, `QUA`, `PRD`) ; les zones
-  (`BRZ`/`SLV`/`GLD`) sont des **schémas** à l'intérieur de cette base, pas
-  des bases séparées. Référencer la base via `vEnv` (ex.
-  `IDENTIFIER(:vEnv)`), jamais en dur.
+  (`BROZ`/`BROZ_RESTRICTED`/`SILV`/`Gold`) sont des **schémas** à
+  l'intérieur de cette base, pas des bases séparées. Référencer la base
+  via `vEnv` (ex. `IDENTIFIER(:vEnv)`), jamais en dur.
 - Pas de nom de base en dur (`DEV`/`QUA`/`PRD` utilisé tel quel ailleurs que
   dans la déclaration de la variable `vEnv`).
 - Un warehouse référencé en dur (`WAREHOUSE = ...`, utilisé par les tables
