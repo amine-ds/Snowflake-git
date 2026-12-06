@@ -20,6 +20,15 @@ name: Snowflake CI/CD
 # transmettre — d'où le choix de garder un job normal ici, avec son
 # `environment:` propre, plutôt qu'un appel `uses:` vers snowflake-admin.
 #
+# Ce workflow ne committe jamais rien sur la branche de la PR : vEnv et le
+# warehouse sont toujours écrits dans le dépôt avec leur valeur de base
+# (vEnv='DEV', warehouse sans préfixe NP_) ; seul deploy_snowflake.py les
+# remplace, **en mémoire uniquement**, par la valeur réellement ciblée
+# (QUA/PRD, préfixe NP_ ajouté pour QUA) pour la requête envoyée à
+# Snowflake. Un fichier donné a donc toujours le même contenu, quelle que
+# soit la branche où on le regarde — plus de divergence possible entre
+# branches à cause d'un déploiement passé.
+#
 # Rappel du modèle : une branche de ticket est créée depuis PRD, mergée
 # dans DEV (aucune pipeline), puis une PR vers QUAL (lint + déploiement
 # auto sur QUA), puis une PR vers PRD (lint + déploiement sur PRD, avec
@@ -65,18 +74,10 @@ jobs:
     name: Lint SQL
     needs: determine-target
     runs-on: ubuntu-latest
-    # Ce job committe le réalignement des fichiers collatéraux (voir plus
-    # bas) sur la branche de la PR : il lui faut l'écriture sur le contenu
-    # du dépôt, en plus de la lecture par défaut du workflow.
-    permissions:
-      contents: write
     steps:
       - name: Checkout du code SQL (ce dépôt)
         uses: actions/checkout@v4
         with:
-          # La branche réelle de la PR (pas le merge ref par défaut), pour
-          # pouvoir committer et pousser le réalignement dessus.
-          ref: ${{ github.head_ref }}
           fetch-depth: 0
 
       - name: Checkout des scripts de pipeline (snowflake-admin)
@@ -90,42 +91,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Une branche de ticket créée depuis PRD hérite de l'état post-prod
-      # (vEnv, préfixe NP_) de TOUS les fichiers déjà promus, qui diffère de
-      # l'état post-qual resté sur QUAL (ou post-qual vs post-dev pour une
-      # PR vers PRD). Sans cette étape, ces fichiers non touchés par le
-      # ticket apparaîtraient à tort modifiés dans l'onglet "Files changed"
-      # de la PR. On les réaligne donc sur la branche cible AVANT de
-      # calculer la liste des fichiers modifiés, dès l'ouverture/mise à
-      # jour de la PR — voir normalize_collateral_files.py pour le détail.
-      - name: Réaligner les fichiers non concernés par cette PR
-        id: realign
-        run: |
-          set -o pipefail
-          git fetch origin ${{ github.base_ref }}
-          candidates=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
-          realigned=$(python _admin/scripts/normalize_collateral_files.py "origin/${{ github.base_ref }}" $candidates | tr '\n' ' ')
-          echo "realigned=$realigned" >> "$GITHUB_OUTPUT"
-          echo "Fichier(s) réaligné(s) (collatéral, hors PR) : $realigned"
-
-      - name: Committer le réalignement
-        if: steps.realign.outputs.realigned != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ${{ steps.realign.outputs.realigned }}
-          git commit -m "Réaligner les fichiers non concernés par cette PR sur ${{ github.base_ref }}"
-          git push origin HEAD:${{ github.head_ref }}
-
       - name: Lister les fichiers SQL modifiés
         id: changed
         run: |
           set -o pipefail
-          candidates=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
-          # Filet de sécurité en plus du réalignement ci-dessus (ex. si le
-          # réalignement n'a pas pu tout couvrir) : on neutralise vEnv/le
-          # préfixe NP_ avant de considérer un fichier comme "modifié".
-          files=$(python _admin/scripts/list_changed_sql.py "origin/${{ github.base_ref }}" HEAD $candidates)
+          git fetch origin ${{ github.base_ref }}
+          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "Fichiers modifiés : $files"
 
@@ -138,19 +109,10 @@ jobs:
     needs: [determine-target, lint]
     runs-on: ubuntu-latest
     environment: ${{ needs.determine-target.outputs.environment_name }}
-    # Ce job pousse un commit sur la branche de la PR après déploiement
-    # (voir plus bas) : il lui faut l'écriture sur le contenu du dépôt, en
-    # plus de la lecture par défaut du workflow.
-    permissions:
-      contents: write
     steps:
       - name: Checkout du code SQL (ce dépôt)
         uses: actions/checkout@v4
         with:
-          # La branche réelle de la PR (pas le merge ref par défaut des
-          # événements pull_request), pour pouvoir committer et pousser
-          # dessus juste après le déploiement.
-          ref: ${{ github.head_ref }}
           fetch-depth: 0
 
       - name: Checkout des scripts de pipeline (snowflake-admin)
@@ -172,11 +134,7 @@ jobs:
         run: |
           set -o pipefail
           git fetch origin ${{ github.base_ref }}
-          candidates=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
-          # Même filtre que le job lint : un fichier candidat qui ne diffère
-          # que par vEnv/préfixe NP_ (état hérité de PRD par une branche de
-          # ticket) n'est pas un vrai changement — ne pas le redéployer.
-          files=$(python _admin/scripts/list_changed_sql.py "origin/${{ github.base_ref }}" HEAD $candidates)
+          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "Fichiers modifiés : $files"
 
@@ -191,30 +149,3 @@ jobs:
           SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
           TARGET_ENV: ${{ needs.determine-target.outputs.target_env }}
         run: python _admin/scripts/deploy_snowflake.py ${{ steps.changed.outputs.files }}
-
-      # Les deux étapes ci-dessous ne s'exécutent que si le déploiement a
-      # réussi (comportement par défaut d'un step sans `if: always()`).
-      # Elles réécrivent dans le(s) fichier(s) de CETTE branche la valeur
-      # exacte qui vient d'être déployée (vEnv, warehouse), pour que le
-      # dépôt reflète ce qui tourne réellement en Snowflake — sans quoi le
-      # fichier garde pour toujours la valeur écrite par le développeur
-      # (ex. vEnv='DEV'), même après un déploiement prod réussi.
-      - name: Réécrire l'état déployé dans le(s) fichier(s)
-        if: steps.changed.outputs.files != ''
-        id: rewrite
-        env:
-          TARGET_ENV: ${{ needs.determine-target.outputs.target_env }}
-        run: |
-          set -o pipefail
-          modified=$(python _admin/scripts/rewrite_deployed_state.py ${{ steps.changed.outputs.files }} | tr '\n' ' ')
-          echo "modified=$modified" >> "$GITHUB_OUTPUT"
-          echo "Fichier(s) réécrit(s) : $modified"
-
-      - name: Committer et pousser l'état déployé
-        if: steps.changed.outputs.files != '' && steps.rewrite.outputs.modified != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ${{ steps.rewrite.outputs.modified }}
-          git commit -m "Déploiement ${{ needs.determine-target.outputs.target_env }} : état réellement déployé"
-          git push origin HEAD:${{ github.head_ref }}
