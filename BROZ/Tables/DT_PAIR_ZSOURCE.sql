@@ -9,7 +9,7 @@
                    la detection de dependances l'emporte sur l'alphabet.
 */
 DECLARE
-    vEnv varchar := 'QUA';
+    vEnv varchar := 'DEV';
     vSchema varchar := 'BROZ';
     vTable varchar := 'DT_PAIR_ZSOURCE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;

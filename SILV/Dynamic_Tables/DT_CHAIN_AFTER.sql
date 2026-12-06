@@ -8,7 +8,7 @@
                    le bon ordre ici (la zone ne depart pas les deux).
 */
 DECLARE
-    vEnv varchar := 'QUA';
+    vEnv varchar := 'DEV';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_CHAIN_AFTER';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
