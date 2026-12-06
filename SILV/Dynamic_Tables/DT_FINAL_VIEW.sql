@@ -5,7 +5,7 @@
     Description  : Depend de BROZ.DT_FINAL_ROOT (TEST-008).
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_FINAL_VIEW';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;

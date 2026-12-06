@@ -7,7 +7,7 @@
                    test de deploiement reel ne depende d'aucun prealable.
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'BROZ';
     vTable varchar := 'DT_CHAIN_SOURCE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;

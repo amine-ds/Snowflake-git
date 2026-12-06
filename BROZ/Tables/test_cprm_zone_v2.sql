@@ -6,7 +6,7 @@
                    des anciennes branches de ticket.
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'BROZ';
     vTable varchar := 'TEST_CPRM_ZONE_V2';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;

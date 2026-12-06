@@ -6,7 +6,7 @@
 */
 DECLARE
     --Déclaration de l'environnement, seule variable à modifier pour la livraison
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     --Une seule base par environnement ; la zone est un schéma à l'intérieur
     vSchema varchar := 'BROZ';
     vTable varchar := 'TEST_PIPELINE';

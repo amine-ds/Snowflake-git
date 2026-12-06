@@ -6,7 +6,7 @@
                    lit SILV.DT_CHAIN_AFTER.
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'Gold';
     vTable varchar := 'DT_CHAIN_FINAL';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
