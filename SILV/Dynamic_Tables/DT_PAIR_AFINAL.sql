@@ -23,7 +23,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de creation de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = NP_COMPUTE_WH
+    WAREHOUSE = COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Maillon 2/2 du test de dependance TEST-006'
