@@ -40,9 +40,9 @@ Comme auparavant, le déploiement a lieu **avant** le merge (sur la PR
 elle-même) : attendez que la PR passe au vert avant de la merger.
 
 Le workflow **ne committe jamais rien** sur votre branche : `vEnv` et le
-warehouse restent toujours écrits dans le fichier avec leur valeur de base
-(`vEnv='DEV'`, warehouse sans préfixe `NP_`), quel que soit l'environnement
-réellement déployé — voir section 3.
+warehouse restent toujours écrits dans le fichier avec leur valeur de
+**PROD** (`vEnv='PRD'`, warehouse sans préfixe `NP_`), quel que soit
+l'environnement réellement déployé — voir section 3.
 
 ## 2. Arborescence attendue
 
@@ -70,13 +70,16 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
 ## 3. Conventions attendues par le lint
 
 - Pas de `SELECT *` (hors `COUNT(*)`).
-- Une variable `vEnv` déclarée, **toujours avec la valeur `'DEV'`**
-  (`DECLARE vEnv varchar := 'DEV'`) : c'est la seule valeur versionnée dans
-  le dépôt, quelle que soit la branche. Le déploiement la remplace
-  **uniquement en mémoire** par `QUA`/`PRD` selon la cible, pour la requête
-  envoyée à Snowflake — jamais réécrite sur disque. Le lint **bloque**
+- Une variable `vEnv` déclarée, **toujours avec la valeur `'PRD'`**
+  (`DECLARE vEnv varchar := 'PRD'`) : c'est la seule valeur versionnée dans
+  le dépôt, quelle que soit la branche (même convention que pour le
+  warehouse ci-dessous — le fichier contient toujours la valeur de PROD).
+  Au déploiement sur `QUA`, cette valeur est remplacée **uniquement en
+  mémoire** par `'QUA'`, pour la requête envoyée à Snowflake — jamais
+  réécrite sur disque. Au déploiement sur `PRD`, la valeur du fichier est
+  déjà la bonne : le remplacement est alors un no-op. Le lint **bloque**
   toute PR qui committerait `vEnv` avec une autre valeur (règle
-  `no-promoted-venv-in-file`).
+  `no-non-prod-venv-in-file`).
 - **Une seule base par environnement** (`DEV`, `QUA`, `PRD`) ; les zones
   (`BROZ`/`BROZ_RESTRICTED`/`SILV`/`Gold`) sont des **schémas** à
   l'intérieur de cette base, pas des bases séparées. Référencer la base
