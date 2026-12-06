@@ -84,11 +84,17 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
   dans la déclaration de la variable `vEnv`).
 - Un warehouse référencé en dur (`WAREHOUSE = ...`, utilisé par les tables
   dynamiques et les tasks — cette clause n'accepte pas de variable de
-  session) suit une convention différente : un warehouse non-prod est
-  préfixé `NP_` (ex. `NP_COMPUTE_WH`, partagé par DEV et QUA), le même
-  warehouse en prod n'a **pas** de préfixe (`COMPUTE_WH`). Le déploiement
-  ajoute ou retire ce préfixe `NP_` automatiquement selon la cible — aucune
-  contrainte du lint sur le nom lui-même, préfixé ou non dans le fichier.
+  session) **doit toujours être écrit dans le fichier avec son nom de
+  PROD, sans préfixe** (ex. `COMPUTE_WH`) : c'est la seule valeur
+  versionnée. Au déploiement sur `QUA`, le préfixe `NP_` (ex.
+  `NP_COMPUTE_WH`, warehouse non-prod partagé par DEV et QUA) est ajouté
+  **uniquement en mémoire**, pour la requête envoyée à Snowflake — jamais
+  réécrit sur disque. Le lint **bloque** toute PR qui committerait un
+  `WAREHOUSE = NP_...` en dur (règle `no-non-prod-warehouse-in-file`) :
+  avant, cette valeur était réécrite sur le fichier après un déploiement
+  qual, ce qui faisait diverger son contenu entre branches (une branche de
+  ticket créée depuis `PRD` paraissait alors modifier des fichiers qu'elle
+  ne touchait pas réellement — voir section 4).
 - Un en-tête de commentaire (bloc `/* ... Auteur / Date / Description ... */`).
 - Pas de mot de passe ni de clé privée en clair dans le script.
 
