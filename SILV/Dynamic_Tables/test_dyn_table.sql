@@ -25,7 +25,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de création de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = NP_COMPUTE_WH
+    WAREHOUSE = COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Table dynamique de test pour la pipeline CI/CD'
