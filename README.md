@@ -39,12 +39,10 @@ PRD ──(create branch TICKET-123)──> TICKET-123
 Comme auparavant, le déploiement a lieu **avant** le merge (sur la PR
 elle-même) : attendez que la PR passe au vert avant de la merger.
 
-**Après un déploiement réussi**, le workflow committe automatiquement sur
-la branche de la PR la valeur réellement déployée (`vEnv`, warehouse) dans
-le(s) fichier(s) concerné(s) — sinon le fichier garderait pour toujours ce
-que vous avez écrit (ex. `vEnv='DEV'`), même après un déploiement prod
-réussi. Un nouveau `git pull` sur votre branche de ticket après un run vert
-vous montrera donc l'état réellement déployé.
+Le workflow **ne committe jamais rien** sur votre branche : `vEnv` et le
+warehouse restent toujours écrits dans le fichier avec leur valeur de base
+(`vEnv='DEV'`, warehouse sans préfixe `NP_`), quel que soit l'environnement
+réellement déployé — voir section 3.
 
 ## 2. Arborescence attendue
 
@@ -72,10 +70,13 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
 ## 3. Conventions attendues par le lint
 
 - Pas de `SELECT *` (hors `COUNT(*)`).
-- Une variable `vEnv` déclarée (`DECLARE vEnv varchar := 'DEV'` par
-  exemple) : elle sera automatiquement réécrite (`DEV`/`QUA`/`PRD`) par le
-  déploiement selon la branche cible — inutile de la modifier à la main
-  avant une PR.
+- Une variable `vEnv` déclarée, **toujours avec la valeur `'DEV'`**
+  (`DECLARE vEnv varchar := 'DEV'`) : c'est la seule valeur versionnée dans
+  le dépôt, quelle que soit la branche. Le déploiement la remplace
+  **uniquement en mémoire** par `QUA`/`PRD` selon la cible, pour la requête
+  envoyée à Snowflake — jamais réécrite sur disque. Le lint **bloque**
+  toute PR qui committerait `vEnv` avec une autre valeur (règle
+  `no-promoted-venv-in-file`).
 - **Une seule base par environnement** (`DEV`, `QUA`, `PRD`) ; les zones
   (`BROZ`/`BROZ_RESTRICTED`/`SILV`/`Gold`) sont des **schémas** à
   l'intérieur de cette base, pas des bases séparées. Référencer la base
@@ -90,11 +91,15 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
   `NP_COMPUTE_WH`, warehouse non-prod partagé par DEV et QUA) est ajouté
   **uniquement en mémoire**, pour la requête envoyée à Snowflake — jamais
   réécrit sur disque. Le lint **bloque** toute PR qui committerait un
-  `WAREHOUSE = NP_...` en dur (règle `no-non-prod-warehouse-in-file`) :
-  avant, cette valeur était réécrite sur le fichier après un déploiement
-  qual, ce qui faisait diverger son contenu entre branches (une branche de
-  ticket créée depuis `PRD` paraissait alors modifier des fichiers qu'elle
-  ne touchait pas réellement — voir section 4).
+  `WAREHOUSE = NP_...` en dur (règle `no-non-prod-warehouse-in-file`).
+
+Ni `vEnv` ni le warehouse ne sont jamais réécrits sur disque : un fichier
+donné a donc toujours le même contenu, quelle que soit la branche où on le
+regarde — aucune divergence possible entre branches à cause d'un
+déploiement passé (une version antérieure de cette pipeline réécrivait ces
+deux champs sur la branche de la PR après chaque déploiement réussi, ce qui
+faisait paraître modifiés, dans les PR suivantes, des fichiers qu'un
+ticket ne touchait pourtant pas réellement).
 - Un en-tête de commentaire (bloc `/* ... Auteur / Date / Description ... */`).
 - Pas de mot de passe ni de clé privée en clair dans le script.
 
