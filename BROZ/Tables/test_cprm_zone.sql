@@ -5,7 +5,7 @@
     Description  : Table de test pour valider la structure reelle BROZ/SILV/Gold.
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'BROZ';
     vTable varchar := 'TEST_CPRM_ZONE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
