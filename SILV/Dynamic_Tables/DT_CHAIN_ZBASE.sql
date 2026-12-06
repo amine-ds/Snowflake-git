@@ -9,7 +9,7 @@
                    meme etre deploye APRES celui-ci, malgre A < Z).
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_CHAIN_ZBASE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
