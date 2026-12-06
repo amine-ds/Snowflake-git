@@ -8,7 +8,7 @@
                    redeployer par erreur des fichiers herites de PRD).
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'BROZ';
     vTable varchar := 'DT_RETEST_SOURCE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;

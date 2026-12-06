@@ -5,7 +5,7 @@
     Description  : Depend de BROZ.DT_RETEST_SOURCE (TEST-007).
 */
 DECLARE
-    vEnv varchar := 'DEV';
+    vEnv varchar := 'PRD';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_RETEST_CALC';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
