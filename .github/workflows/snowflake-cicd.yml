@@ -87,7 +87,12 @@ jobs:
         run: |
           set -o pipefail
           git fetch origin ${{ github.base_ref }}
-          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
+          candidates=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
+          # Un candidat peut ne différer que par vEnv/le préfixe NP_ du
+          # warehouse (état hérité de PRD par une branche de ticket, non
+          # représentatif d'un vrai changement — voir list_changed_sql.py) :
+          # on neutralise ces deux champs avant de les considérer "modifiés".
+          files=$(python _admin/scripts/list_changed_sql.py "origin/${{ github.base_ref }}" HEAD $candidates)
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "Fichiers modifiés : $files"
 
@@ -134,7 +139,11 @@ jobs:
         run: |
           set -o pipefail
           git fetch origin ${{ github.base_ref }}
-          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
+          candidates=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '**/*.sql' | tr '\n' ' ')
+          # Même filtre que le job lint : un fichier candidat qui ne diffère
+          # que par vEnv/préfixe NP_ (état hérité de PRD par une branche de
+          # ticket) n'est pas un vrai changement — ne pas le redéployer.
+          files=$(python _admin/scripts/list_changed_sql.py "origin/${{ github.base_ref }}" HEAD $candidates)
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "Fichiers modifiés : $files"
 
