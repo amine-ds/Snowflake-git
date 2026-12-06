@@ -27,7 +27,7 @@ BEGIN
     COMMENT = 'Maillon 3/3 de la chaine de test TEST-005'
     AS
     SELECT
-        ID,
+        ID,--test
         LB_LIBELLE,
         DT_CREATION
     FROM IDENTIFIER(:vSource);
