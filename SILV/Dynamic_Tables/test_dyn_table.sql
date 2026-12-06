@@ -2,8 +2,8 @@
     Objet        : Table dynamique TEST_PIPELINE_DYN
     Auteur       : CI/CD test
     Date         : 2026-11-25
-    Description  : Table dynamique de test, pour valider la réécriture du
-                   warehouse (NP_COMPUTE_WH en non-prod -> COMPUTE_WH en prod).
+    Description  : Table dynamique de test, pour valider le deploiement et
+                   l'ajout en memoire du prefixe NP_ au warehouse pour QUA.
 */
 DECLARE
     --Déclaration de l'environnement, seule variable à modifier pour la livraison
@@ -16,8 +16,8 @@ DECLARE
 BEGIN
     USE DATABASE IDENTIFIER(:vEnv);
 
-    -- WAREHOUSE en dur : écrit ici en non-prod (NP_COMPUTE_WH), le
-    -- déploiement retire automatiquement le préfixe NP_ en prod.
+    -- WAREHOUSE en dur : toujours le nom de PROD dans le fichier, le
+    -- deploiement ajoute le prefixe NP_ en memoire pour QUA (jamais sur disque).
     CREATE OR REPLACE DYNAMIC TABLE IDENTIFIER(:vTableComplet)
     (
         ID NUMBER COMMENT 'Identifiant technique',
