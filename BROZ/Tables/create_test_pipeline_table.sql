@@ -23,4 +23,4 @@ BEGIN
     COMMENT = 'Table créée pour valider le pipeline CI/CD (DEV -> QUAL -> PRD)';
 
     RETURN 'Table ' || :vTableComplet || ' créée avec succès';
-END;
+END;--
