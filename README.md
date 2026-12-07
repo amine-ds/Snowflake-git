@@ -109,14 +109,25 @@ ticket ne touchait pourtant pas réellement).
 ## 4. Dépendances entre scripts d'une même PR
 
 L'ordre de déploiement entre les fichiers d'une PR est **détecté
-automatiquement** : si le nom de l'objet créé par un script (le nom donné à
-la variable utilisée dans le `CREATE ... IDENTIFIER(:var)`) apparaît dans
-un autre script de la même PR, ce premier script est déployé avant. Rien à
-faire dans le cas général — y compris pour un objet déjà déployé par une PR
-précédente, qui n'a besoin d'aucune déclaration.
+automatiquement** pour les objets `TABLE`, `VIEW`, `TASK`, `FUNCTION`,
+`PROCEDURE`, `STREAM` et `STAGE` : si le nom de l'objet créé par un script
+(le nom donné à la variable utilisée dans le `CREATE ... IDENTIFIER(:var)`)
+apparaît dans un autre script de la même PR, ce premier script est déployé
+avant. Rien à faire dans le cas général — y compris pour un objet déjà
+déployé par une PR précédente, qui n'a besoin d'aucune déclaration.
 
-Dans les cas que cette détection ne peut pas voir (SQL dynamique, nom
-construit morceau par morceau), ajouter dans l'en-tête du script concerné :
+Une `TASK` est en plus **toujours déployée en dernier** parmi les fichiers
+sans contrainte restante d'une même zone (elle consomme en général tout le
+reste : tables, vues, fonctions, procédures, streams). C'est une règle de
+départage par défaut, pas une contrainte dure : une dépendance explicite
+(détectée automatiquement ou via `-- depends-on`, ci-dessous) reste
+toujours prioritaire et peut très bien forcer une task à être déployée
+*avant* un autre fichier.
+
+Dans les cas que la détection automatique ne peut pas voir (SQL dynamique,
+nom construit morceau par morceau — ou un type d'objet non listé ci-dessus,
+qui n'est jamais vu comme un objet "créé"), ajouter dans l'en-tête du
+script concerné :
 ```sql
 -- depends-on: NOM_OBJET
 ```
