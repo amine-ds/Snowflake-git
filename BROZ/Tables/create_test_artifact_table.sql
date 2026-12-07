@@ -27,4 +27,4 @@ BEGIN
     COMMENT = 'Table créée pour valider la publication du fichier de déploiement regroupé (TEST-009)';
 
     RETURN 'Table ' || :vTableComplet || ' créée avec succès';
-END;
+END;--
