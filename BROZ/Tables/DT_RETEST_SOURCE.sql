@@ -28,4 +28,4 @@ BEGIN
     FROM TABLE(GENERATOR(ROWCOUNT => 5));
 
     RETURN 'Table ' || :vTableComplet || ' creee avec succes';
-END;
+END;--
