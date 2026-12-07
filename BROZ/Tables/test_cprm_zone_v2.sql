@@ -15,3 +15,4 @@ BEGIN
     CREATE TABLE IF NOT EXISTS IDENTIFIER(:vTableComplet) (ID NUMBER, LB_LIBELLE VARCHAR);
     RETURN 'Table ' || :vTableComplet || ' créée avec succès';
 END;
+--
