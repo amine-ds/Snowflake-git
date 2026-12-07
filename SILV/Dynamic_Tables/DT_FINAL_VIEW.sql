@@ -1,7 +1,7 @@
 /*
     Objet        : Table dynamique DT_FINAL_VIEW
     Auteur       : CI/CD test
-    Date         : 2026-12-06
+    Date         : 2026-12-067
     Description  : Depend de BROZ.DT_FINAL_ROOT (TEST-008).
 */
 DECLARE
