@@ -1,7 +1,7 @@
 /*
     Objet        : Table dynamique DT_PAIR_AFINAL
     Auteur       : CI/CD test
-    Date         : 2026-12-06
+    Date         : 2026-12-067
     Description  : Depend de BROZ.DT_PAIR_ZSOURCE (TEST-006). Nommee "A..."
                    volontairement pour que l'ordre alphabetique (A < Z) soit
                    l'inverse de l'ordre de deploiement attendu : ce fichier
