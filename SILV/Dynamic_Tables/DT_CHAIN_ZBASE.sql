@@ -1,7 +1,7 @@
 /*
     Objet        : Table dynamique DT_CHAIN_ZBASE
     Auteur       : CI/CD test
-    Date         : 2026-12-06
+    Date         : 2026-12-067
     Description  : Premier maillon de la chaine (TEST-005), lit la table
                    source BROZ.DT_CHAIN_SOURCE. Nommee "Z..." volontairement
                    pour verifier que la detection ne depend pas de l'ordre
