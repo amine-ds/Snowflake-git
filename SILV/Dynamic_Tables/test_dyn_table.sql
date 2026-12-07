@@ -1,7 +1,7 @@
 /*
     Objet        : Table dynamique TEST_PIPELINE_DYN
     Auteur       : CI/CD test
-    Date         : 2026-11-25
+    Date         : 2026-11-257
     Description  : Table dynamique de test, pour valider le deploiement et
                    l'ajout en memoire du prefixe NP_ au warehouse pour QUA.
 */
