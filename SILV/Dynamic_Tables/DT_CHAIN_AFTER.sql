@@ -1,14 +1,14 @@
 /*
     Objet        : Table dynamique DT_CHAIN_AFTER
     Auteur       : CI/CD test
-    Date         : 2026-12-06
+    Date         : 2026-12-07
     Description  : Deuxieme maillon de la chaine (TEST-005), lit
                    SILV.DT_CHAIN_ZBASE. Dans la MEME zone/type de dossier
                    que ZBASE : seule la detection par nom d'objet peut fixer
                    le bon ordre ici (la zone ne depart pas les deux).
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_CHAIN_AFTER';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
@@ -23,7 +23,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de creation de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = COMPUTE_WH
+    WAREHOUSE = NP_COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Maillon 2/3 de la chaine de test TEST-005'

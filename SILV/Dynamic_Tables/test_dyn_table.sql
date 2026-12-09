@@ -1,13 +1,13 @@
 /*
     Objet        : Table dynamique TEST_PIPELINE_DYN
     Auteur       : CI/CD test
-    Date         : 2026-11-25
+    Date         : 2026-11-257
     Description  : Table dynamique de test, pour valider le deploiement et
                    l'ajout en memoire du prefixe NP_ au warehouse pour QUA.
 */
 DECLARE
     --Déclaration de l'environnement, seule variable à modifier pour la livraison
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     --Une seule base par environnement ; la zone est un schéma à l'intérieur
     vSchema varchar := 'SILV';
     vTable varchar := 'TEST_PIPELINE_DYN';
@@ -25,7 +25,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de création de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = COMPUTE_WH
+    WAREHOUSE = NP_COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Table dynamique de test pour la pipeline CI/CD'

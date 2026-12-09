@@ -1,7 +1,7 @@
 /*
     Objet        : Table dynamique DT_CHAIN_ZBASE
     Auteur       : CI/CD test
-    Date         : 2026-12-06
+    Date         : 2026-12-067
     Description  : Premier maillon de la chaine (TEST-005), lit la table
                    source BROZ.DT_CHAIN_SOURCE. Nommee "Z..." volontairement
                    pour verifier que la detection ne depend pas de l'ordre
@@ -9,7 +9,7 @@
                    meme etre deploye APRES celui-ci, malgre A < Z).
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_CHAIN_ZBASE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
@@ -24,7 +24,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de creation de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = COMPUTE_WH
+    WAREHOUSE = NP_COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Maillon 1/3 de la chaine de test TEST-005'

@@ -10,7 +10,7 @@
 */
 DECLARE
     --Déclaration de l'environnement, seule variable à modifier pour la livraison
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     --Une seule base par environnement ; la zone est un schéma à l'intérieur
     vSchema varchar := 'BROZ';
     vTable varchar := 'TEST_DEPLOY_ARTIFACT';
@@ -27,4 +27,4 @@ BEGIN
     COMMENT = 'Table créée pour valider la publication du fichier de déploiement regroupé (TEST-009)';
 
     RETURN 'Table ' || :vTableComplet || ' créée avec succès';
-END;
+END;--

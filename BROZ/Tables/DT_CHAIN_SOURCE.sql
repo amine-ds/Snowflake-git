@@ -7,7 +7,7 @@
                    test de deploiement reel ne depende d'aucun prealable.
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'BROZ';
     vTable varchar := 'DT_CHAIN_SOURCE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
@@ -27,4 +27,4 @@ BEGIN
     FROM TABLE(GENERATOR(ROWCOUNT => 5));
 
     RETURN 'Table ' || :vTableComplet || ' creee avec succes';
-END;
+END;--
