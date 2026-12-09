@@ -40,8 +40,8 @@ Comme auparavant, le déploiement a lieu **avant** le merge (sur la PR
 elle-même) : attendez que la PR passe au vert avant de la merger.
 
 Le workflow **ne committe jamais rien** sur votre branche : `vEnv` et le
-warehouse restent toujours écrits dans le fichier avec leur valeur de
-**PROD** (`vEnv='PRD'`, warehouse sans préfixe `NP_`), quel que soit
+warehouse restent toujours écrits dans le fichier avec leur valeur
+**non-prod** (`vEnv='QUA'`, warehouse préfixé `NP_`), quel que soit
 l'environnement réellement déployé — voir section 3.
 
 ## 2. Arborescence attendue
@@ -70,16 +70,16 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
 ## 3. Conventions attendues par le lint
 
 - Pas de `SELECT *` (hors `COUNT(*)`).
-- Une variable `vEnv` déclarée, **toujours avec la valeur `'PRD'`**
-  (`DECLARE vEnv varchar := 'PRD'`) : c'est la seule valeur versionnée dans
+- Une variable `vEnv` déclarée, **toujours avec la valeur `'QUA'`**
+  (`DECLARE vEnv varchar := 'QUA'`) : c'est la seule valeur versionnée dans
   le dépôt, quelle que soit la branche (même convention que pour le
-  warehouse ci-dessous — le fichier contient toujours la valeur de PROD).
-  Au déploiement sur `QUA`, cette valeur est remplacée **uniquement en
-  mémoire** par `'QUA'`, pour la requête envoyée à Snowflake — jamais
-  réécrite sur disque. Au déploiement sur `PRD`, la valeur du fichier est
-  déjà la bonne : le remplacement est alors un no-op. Le lint **bloque**
-  toute PR qui committerait `vEnv` avec une autre valeur (règle
-  `no-non-prod-venv-in-file`).
+  warehouse ci-dessous — le fichier contient toujours la valeur non-prod).
+  Au déploiement sur `QUA`, la valeur du fichier est déjà la bonne : le
+  remplacement est un no-op. Au déploiement sur `PRD`, cette valeur est
+  remplacée **uniquement en mémoire** par `'PRD'`, pour la requête envoyée
+  à Snowflake — jamais réécrite sur disque. Le lint **bloque** toute PR
+  qui committerait `vEnv` avec une autre valeur (règle
+  `no-prod-venv-in-file`).
 - **Une seule base par environnement** (`DEV`, `QUA`, `PRD`) ; les zones
   (`BROZ`/`BROZ_RESTRICTED`/`SILV`/`Gold`) sont des **schémas** à
   l'intérieur de cette base, pas des bases séparées. Référencer la base
@@ -88,13 +88,13 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
   dans la déclaration de la variable `vEnv`).
 - Un warehouse référencé en dur (`WAREHOUSE = ...`, utilisé par les tables
   dynamiques et les tasks — cette clause n'accepte pas de variable de
-  session) **doit toujours être écrit dans le fichier avec son nom de
-  PROD, sans préfixe** (ex. `COMPUTE_WH`) : c'est la seule valeur
-  versionnée. Au déploiement sur `QUA`, le préfixe `NP_` (ex.
-  `NP_COMPUTE_WH`, warehouse non-prod partagé par DEV et QUA) est ajouté
-  **uniquement en mémoire**, pour la requête envoyée à Snowflake — jamais
-  réécrit sur disque. Le lint **bloque** toute PR qui committerait un
-  `WAREHOUSE = NP_...` en dur (règle `no-non-prod-warehouse-in-file`).
+  session) **doit toujours être écrit dans le fichier avec le préfixe
+  non-prod** (ex. `NP_COMPUTE_WH`, warehouse non-prod partagé par DEV et
+  QUA) : c'est la seule valeur versionnée. Au déploiement sur `QUA`, le
+  nom reste tel quel. Au déploiement sur `PRD`, le préfixe `NP_` est
+  retiré **uniquement en mémoire**, pour la requête envoyée à Snowflake —
+  jamais réécrit sur disque. Le lint **bloque** toute PR qui committerait
+  un `WAREHOUSE = ...` sans préfixe `NP_` (règle `no-prod-warehouse-in-file`).
 
 Ni `vEnv` ni le warehouse ne sont jamais réécrits sur disque : un fichier
 donné a donc toujours le même contenu, quelle que soit la branche où on le
