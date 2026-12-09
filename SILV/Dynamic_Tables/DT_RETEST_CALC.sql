@@ -5,7 +5,7 @@
     Description  : Depend de BROZ.DT_RETEST_SOURCE (TEST-007).
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_RETEST_CALC';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
@@ -20,7 +20,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de creation de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = COMPUTE_WH
+    WAREHOUSE = NP_COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Maillon 2/2 du test de dependance TEST-007'
