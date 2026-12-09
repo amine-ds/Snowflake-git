@@ -41,8 +41,8 @@ elle-même) : attendez que la PR passe au vert avant de la merger.
 
 Le workflow **ne committe jamais rien** sur votre branche : `vEnv` et le
 warehouse restent toujours écrits dans le fichier avec leur valeur
-**non-prod** (`vEnv='QUA'`, warehouse préfixé `NP_`), quel que soit
-l'environnement réellement déployé — voir section 3.
+**non-prod** (`vEnv='QUA'` ou `vEnv='DEV'`, warehouse préfixé `NP_`), quel
+que soit l'environnement réellement déployé — voir section 3.
 
 ## 2. Arborescence attendue
 
@@ -70,15 +70,22 @@ Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
 ## 3. Conventions attendues par le lint
 
 - Pas de `SELECT *` (hors `COUNT(*)`).
-- Une variable `vEnv` déclarée, **toujours avec la valeur `'QUA'`**
-  (`DECLARE vEnv varchar := 'QUA'`) : c'est la seule valeur versionnée dans
-  le dépôt, quelle que soit la branche (même convention que pour le
-  warehouse ci-dessous — le fichier contient toujours la valeur non-prod).
-  Au déploiement sur `QUA`, la valeur du fichier est déjà la bonne : le
-  remplacement est un no-op. Au déploiement sur `PRD`, cette valeur est
-  remplacée **uniquement en mémoire** par `'PRD'`, pour la requête envoyée
-  à Snowflake — jamais réécrite sur disque. Le lint **bloque** toute PR
-  qui committerait `vEnv` avec une autre valeur (règle
+- **La seule variable de session à déclarer est `vEnv`** (pas de
+  `vSchema`/`vTable`/`vTableComplet` séparés) : `USE DATABASE
+  IDENTIFIER(:vEnv);` en début de bloc suffit à fixer la base, le schéma
+  et l'objet restent écrits en dur (ex. `CREATE OR REPLACE DYNAMIC TABLE
+  SILV.MA_TABLE`).
+- `vEnv` déclarée **avec la valeur `'QUA'` ou `'DEV'`, jamais `'PRD'`**
+  (`DECLARE vEnv varchar := 'QUA'`) : le développeur committe la valeur
+  sur laquelle il a testé localement, peu importe laquelle des deux (même
+  convention que pour le warehouse ci-dessous — le fichier contient
+  toujours une valeur non-prod). **Au déploiement, cette valeur est
+  remplacée en mémoire par la cible réelle (QUA ou PRD) à chaque fois**,
+  quelle que soit la valeur de départ dans le fichier — y compris si elle
+  vaut `'DEV'`, jamais une cible de déploiement elle-même ; le
+  remplacement n'est un no-op que si la valeur du fichier est déjà
+  strictement identique à la cible — jamais réécrite sur disque. Le lint
+  **bloque** toute PR qui committerait `vEnv='PRD'` (règle
   `no-prod-venv-in-file`).
 - **Une seule base par environnement** (`DEV`, `QUA`, `PRD`) ; les zones
   (`BROZ`/`BROZ_RESTRICTED`/`SILV`/`Gold`) sont des **schémas** à
