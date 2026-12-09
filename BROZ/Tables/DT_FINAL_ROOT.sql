@@ -9,7 +9,7 @@
                    alphabetique qui ne l'impose pas naturellement ici.
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'BROZ';
     vTable varchar := 'DT_FINAL_ROOT';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;

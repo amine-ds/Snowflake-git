@@ -9,7 +9,7 @@
                    meme etre deploye APRES celui-ci, malgre A < Z).
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vTable varchar := 'DT_CHAIN_ZBASE';
     vTableComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTable;
@@ -24,7 +24,7 @@ BEGIN
         DT_CREATION TIMESTAMP_NTZ COMMENT 'Date de creation de la ligne'
     )
     TARGET_LAG = DOWNSTREAM
-    WAREHOUSE = COMPUTE_WH
+    WAREHOUSE = NP_COMPUTE_WH
     REFRESH_MODE = INCREMENTAL
     INITIALIZE = ON_CREATE
     COMMENT = 'Maillon 1/3 de la chaine de test TEST-005'
