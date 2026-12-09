@@ -7,7 +7,7 @@
                    ordering.py (CREATE_OBJECT_PATTERN etendu).
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vFunction varchar := 'FN_TEST_SQUARE';
     vFunctionComplet varchar := :vEnv || '.' || :vSchema || '.' || :vFunction;

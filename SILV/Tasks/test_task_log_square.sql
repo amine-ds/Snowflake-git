@@ -14,7 +14,7 @@
                    RESUME explicite (absent ici) l'activerait.
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vTask varchar := 'TASK_TEST_LOG_SQUARE';
     vTaskComplet varchar := :vEnv || '.' || :vSchema || '.' || :vTask;
@@ -22,7 +22,7 @@ BEGIN
     USE DATABASE IDENTIFIER(:vEnv);
 
     CREATE OR REPLACE TASK IDENTIFIER(:vTaskComplet)
-    WAREHOUSE = COMPUTE_WH
+    WAREHOUSE = NP_COMPUTE_WH
     SCHEDULE = 'USING CRON 0 6 * * * UTC'
     COMMENT = 'Task de test (TEST-0xx), creee SUSPENDED : appelle SP_TEST_LOG_SQUARE'
     AS

@@ -8,7 +8,7 @@
                    detectee automatiquement par ordering.py.
 */
 DECLARE
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';
     vProcedure varchar := 'SP_TEST_LOG_SQUARE';
     vProcedureComplet varchar := :vEnv || '.' || :vSchema || '.' || :vProcedure;
