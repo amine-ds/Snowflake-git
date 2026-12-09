@@ -6,7 +6,7 @@
 */
 DECLARE
     --Déclaration de l'environnement, seule variable à modifier pour la livraison
-    vEnv varchar := 'PRD';
+    vEnv varchar := 'QUA';
     --Une seule base par environnement ; la zone est un schéma à l'intérieur
     vSchema varchar := 'BROZ';
     vTable varchar := 'TEST_PIPELINE';
@@ -23,4 +23,4 @@ BEGIN
     COMMENT = 'Table créée pour valider le pipeline CI/CD (DEV -> QUAL -> PRD)';
 
     RETURN 'Table ' || :vTableComplet || ' créée avec succès';
-END;
+END;--
