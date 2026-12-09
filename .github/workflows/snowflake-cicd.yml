@@ -21,13 +21,14 @@ name: Snowflake CI/CD
 # `environment:` propre, plutôt qu'un appel `uses:` vers snowflake-admin.
 #
 # Ce workflow ne committe jamais rien sur la branche de la PR : vEnv et le
-# warehouse sont toujours écrits dans le dépôt avec leur valeur de base
-# (vEnv='DEV', warehouse sans préfixe NP_) ; seul deploy_snowflake.py les
-# remplace, **en mémoire uniquement**, par la valeur réellement ciblée
-# (QUA/PRD, préfixe NP_ ajouté pour QUA) pour la requête envoyée à
-# Snowflake. Un fichier donné a donc toujours le même contenu, quelle que
-# soit la branche où on le regarde — plus de divergence possible entre
-# branches à cause d'un déploiement passé.
+# warehouse sont toujours écrits dans le dépôt avec leur valeur non-prod
+# (vEnv='QUA' ou 'DEV', warehouse préfixé NP_) ; seul deploy_snowflake.py
+# les remplace, **en mémoire uniquement**, par la valeur réellement
+# ciblée (QUA ou PRD : vEnv remplacé a chaque fois, meme s'il valait 'DEV'
+# dans le fichier ; prefixe NP_ retiré seulement pour PRD) pour la requête
+# envoyée à Snowflake. Un fichier donné a donc toujours le même contenu,
+# quelle que soit la branche où on le regarde — plus de divergence
+# possible entre branches à cause d'un déploiement passé.
 #
 # Rappel du modèle : une branche de ticket est créée depuis PRD, mergée
 # dans DEV (aucune pipeline), puis une PR vers QUAL (lint + déploiement
